@@ -1,0 +1,46 @@
+{
+  "name": "@automation/web",
+  "type": "module",
+  "version": "1.0.0",
+  "license": "ISC",
+  "dependencies": {
+    "@automation/common-module": "1.0.0",
+    "@playwright/test": "^1.60",
+    "dotenv": "^17.4.2"
+  },
+  "devDependencies": {
+    "eslint-plugin-playwright": "^2.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.0"
+  },
+  "scripts": {
+    "lint": "npm run lint:check",
+    "lint:check": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" eslint spse scripts/lib scripts/run-spse-flow1-6.mjs scripts/run-spse-nine-stages.mjs scripts/run-spse-tender-parallel.mjs scripts/check-spse-artifacts.mjs scripts/show-latest-report.mjs --ignore-pattern 'spse/tests/diagnostics/**' --ignore-pattern 'spse/tests/e2e/flow8-*.spec.js'",
+    "lint:fix": "npm run lint:check -- --fix",
+    "lint:all": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" eslint .",
+    "test": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test --project=spse",
+    "test:all": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test",
+    "test:headed": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test --project=spse --headed",
+    "test:ui": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test --ui",
+    "test:flow1-6": "node scripts/run-spse-flow1-6.mjs",
+    "test:new-ui:flow1-3": "SPSE_UI_MODE=new node scripts/run-spse-flow1-6.mjs --to 3",
+    "test:legacy:flow1-3": "SPSE_UI_MODE=legacy SPSE_BASE_URL=https://pengadaan-stg-2.eproc.dev/spse/ SPSE_TRAINING_SESSION_ID= node scripts/run-spse-flow1-6.mjs --to 3",
+    "test:stages1-9": "node scripts/run-spse-nine-stages.mjs",
+    "test:econtract:combined": "SPSE_ECONTRACT_COMBINED=true node scripts/run-spse-nine-stages.mjs --from-stage 9 --to-stage 9",
+    "check:artifacts": "node scripts/check-spse-artifacts.mjs",
+    "test:flow6:inspect": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test spse/tests/e2e/flow6-inspect.spec.js --project=spse-flow6-form-inspect --workers=1",
+    "test:unit": "node --test spse/tests/unit/*.test.js spse/unit/*.test.js",
+    "capture:upload": "PWDEBUG=1 NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test --project=spse-upload-capture --headed --workers=1",
+    "codegen": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright codegen",
+    "codegen:auto-ok": "node scripts/codegen-auto-ok.js",
+    "report": "node scripts/show-latest-report.mjs",
+    "zephyr:test-cycle:playwright": "npm run zephyr:test-cycle:playwright --workspace=@automation/common-module",
+    "test:email": "NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test spse/tests/e2e/postal-email-validation.spec.js --project=spse --workers=1 --retries=0",
+    "auth:postal": "node scripts/save-postal-auth.mjs",
+    "test:tender": "node scripts/run-spse-tender.mjs",
+    "test:tender:parallel": "node scripts/run-spse-tender-parallel.mjs",
+    "test:tender:cirebon": "SPSE_TENDER_SCENARIO=cirebon-dishub node scripts/run-spse-tender.mjs",
+    "test:tender:headed": "node scripts/run-spse-tender.mjs --headed",
+    "test:tender:inspect:headed": "SPSE_TENDER_INSPECT_ACTORS=pokja1 SPSE_TENDER_INSPECT_PACKAGE_ORIGIN=true SPSE_TENDER_INSPECT_POKJA_PACKAGE=true NODE_OPTIONS=\"--loader ../../alias-loader.mjs --no-warnings\" playwright test --config=tender-inspect.config.js --headed"
+  }
+}

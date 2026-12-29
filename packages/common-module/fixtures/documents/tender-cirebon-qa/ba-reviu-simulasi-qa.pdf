@@ -1,0 +1,75 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1094 >>
+stream
+BT
+/F1 13 Tf
+50 790 Td
+/F1 16 Tf
+(BERITA ACARA HASIL REVIU) Tj
+0 -27 Td
+/F1 11 Tf
+(SIMULASI QA - BUKAN DOKUMEN RESMI) Tj
+0 -27 Td
+(Tanggal: 27 Oktober 2026) Tj
+0 -27 Td
+(Paket: [QA Codex] Tender Automation - Revitalisasi Gapura Batas Kota) Tj
+0 -27 Td
+(Kode Paket: 01M5V1CNXMMY1XSFD84FAR0B34) Tj
+0 -27 Td
+(Kode Tender: 01M5V1CNXMMY1XSFD84HKE9P94) Tj
+0 -27 Td
+(RUP: 66517344 - Revitalisasi Gapura Batas Kota \(Tuparev\)) Tj
+0 -27 Td
+(Pokja: Cirebon Pokja Trial) Tj
+0 -27 Td
+() Tj
+0 -27 Td
+(Dokumen ini digunakan untuk menguji unggah Berita Acara Hasil Reviu) Tj
+0 -27 Td
+(pada kelas pelatihan QA_Reza. Dokumen ini tidak menyatakan evaluasi atau) Tj
+0 -27 Td
+(persetujuan substantif dan bukan dokumen pengadaan resmi.) Tj
+0 -27 Td
+() Tj
+0 -27 Td
+(Ruang lingkup cek QA:) Tj
+0 -27 Td
+(- KAK/Spesifikasi, rancangan kontrak, dan uraian singkat tersedia.) Tj
+0 -27 Td
+(- Nilai HPS pada paket tampil Rp2.000.000.) Tj
+0 -27 Td
+(- Syarat pemilihan dikonfigurasi untuk uji aplikasi.) Tj
+0 -27 Td
+() Tj
+0 -27 Td
+(Catatan: hasil QA teknis tidak menggantikan reviu pengadaan yang sebenarnya.) Tj
+0 -27 Td
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1456
+%%EOF

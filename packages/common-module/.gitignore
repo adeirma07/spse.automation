@@ -1,0 +1,4 @@
+config/*.json
+
+# Public preproduction endpoint; credentials stay in the ignored root profile.
+!config/env.preproduction.json

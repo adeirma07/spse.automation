@@ -1,0 +1,11 @@
+
+# Playwright
+node_modules/
+/test-results*
+/playwright-report*
+/blob-report/
+/playwright/.cache/
+/.chrome-profile/session-*
+/spse/.auth/
+/spse/runtime/
+/upload-captures/

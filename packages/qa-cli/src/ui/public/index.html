@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPSE Buat Paket Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">SPSE</span>
+        <div>
+          <h1>Buat Paket Studio</h1>
+          <p class="subtitle">Wizard Visual untuk Playwright SPSE — Buat Baru &amp; Lanjutkan Paket</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="global-status" class="status-pill status-idle">Siap</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel form-panel">
+      <form id="paket-form" class="form-body">
+        <div class="field-group">
+          <label class="field-label">Mau ngapain hari ini?</label>
+          <div class="mode-cards">
+            <button type="button" class="mode-card active" data-run-mode="new">
+              <strong>Buat Paket Baru</strong>
+              <span>Mulai dari Flow 1 dengan manifest otomatis</span>
+            </button>
+            <button type="button" class="mode-card" data-run-mode="resume">
+              <strong>Lanjutkan Paket</strong>
+              <span>Pilih paket existing &amp; lanjut otomatis dari status terakhir</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="resume-picker-section" class="resume-picker hidden">
+          <div class="label-row">
+            <label class="field-label">Pilih Paket Existing</label>
+            <button type="button" id="refresh-manifests-btn" class="link-btn">Muat ulang</button>
+          </div>
+          <div id="manifest-card-list" class="manifest-cards">
+            <div class="empty-state">Memuat daftar manifest...</div>
+          </div>
+          <input id="manifest-input" class="input" type="text" placeholder="Atau tempel path manifest manual (.json)..." />
+          <div id="selected-manifest-summary" class="info-card hidden"></div>
+        </div>
+
+        <div id="package-method-section" class="stack-sm">
+          <div class="field-group">
+            <label class="field-label">Jenis Paket</label>
+            <div id="package-type-grid" class="card-radio-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="method-select">Metode Pengadaan</label>
+            <select id="method-select" class="input"></select>
+            <p id="method-desc" class="field-help"></p>
+          </div>
+        </div>
+
+        <div id="rup-picker-section" class="rup-picker">
+          <div class="label-row">
+            <label class="field-label">Daftar RUP Sesuai Metode (Opsional)</label>
+            <button type="button" id="toggle-add-rup-btn" class="link-btn">+ Tambah RUP Manual</button>
+          </div>
+          <div id="rup-bucket-chips" class="chip-row"></div>
+          <input id="rup-search-input" class="input" type="text" placeholder="Cari kode RUP, nama paket, atau satker..." />
+          <div id="rup-card-list" class="manifest-cards">
+            <div class="empty-state">Memuat daftar RUP...</div>
+          </div>
+          <div id="add-rup-form" class="add-rup-form hidden">
+            <div class="two-col">
+              <input id="new-rup-id" class="input" type="text" inputmode="numeric" placeholder="Kode RUP (angka)" />
+              <input id="new-rup-pagu" class="input" type="text" inputmode="numeric" placeholder="Pagu Rp (angka saja)" />
+            </div>
+            <input id="new-rup-name" class="input" type="text" placeholder="Nama paket RUP" />
+            <div class="two-col">
+              <input id="new-rup-satker" class="input" type="text" placeholder="Satker (opsional)" />
+              <input id="new-rup-jenis" class="input" type="text" placeholder="Jenis Pengadaan (opsional)" />
+            </div>
+            <div class="actions-row">
+              <button type="button" id="save-rup-btn" class="btn btn-primary btn-sm">Simpan &amp; Pilih RUP</button>
+              <button type="button" id="cancel-rup-btn" class="btn btn-secondary btn-sm">Batal</button>
+            </div>
+          </div>
+          <div id="selected-rup-banner" class="info-card hidden"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="stage-select">Jalankan Sampai Tahap</label>
+          <div id="preset-chips" class="chip-row hidden"></div>
+          <select id="stage-select" class="input"></select>
+          <p id="stage-preview" class="field-help"></p>
+        </div>
+
+        <div class="toggles-row">
+          <label class="checkbox-row">
+            <input id="headed-checkbox" type="checkbox" checked />
+            <span>Tampilkan browser (<code>--headed</code>)</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="preflight-checkbox" type="checkbox" />
+            <span>Cek awal saja (<code>--preflight</code>)</span>
+          </label>
+        </div>
+
+        <details id="advanced-details" class="advanced-box">
+          <summary>Opsi Lanjutan / Custom Override</summary>
+          <div class="advanced-body">
+            <label class="checkbox-row">
+              <input id="custom-mode-checkbox" type="checkbox" />
+              <span>Aktifkan Custom Override (HPS, Penyedia, RUP, ENV, dll.)</span>
+            </label>
+
+            <div id="from-stage-group" class="field-group hidden">
+              <label class="field-label" for="from-stage-select">Mulai dari Tahap (Override Manual)</label>
+              <select id="from-stage-select" class="input"></select>
+              <p class="field-help">Biarkan <strong>Otomatis</strong> agar sistem membaca status manifest. Bila ada tahap yang dikerjakan manual di luar automation, ulangi tahap tersebut agar evidence manifest ikut tercatat.</p>
+            </div>
+
+            <div id="custom-fields" class="custom-section hidden">
+              <div class="two-col">
+                <div class="field-group">
+                  <label class="field-label" for="env-file-select">Environment File</label>
+                  <select id="env-file-select" class="input"></select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ui-mode-select">Mode UI SPSE</label>
+                  <select id="ui-mode-select" class="input">
+                    <option value="new">new (UI Baru / Masuk)</option>
+                    <option value="legacy">legacy (UI Lama / LOGIN)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="field-group">
+                  <label class="field-label" for="provider-input">Nama Penyedia</label>
+                  <input id="provider-input" class="input" type="text" placeholder="Kosongkan untuk default" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="hps-input">Jumlah HPS (angka saja)</label>
+                  <input id="hps-input" class="input" type="text" inputmode="numeric" placeholder="contoh: 300000000" />
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="field-group">
+                  <label class="field-label" for="rup-input">RUP ID</label>
+                  <input id="rup-input" class="input" type="text" placeholder="Kosongkan untuk default" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="session-input">ID Sesi (30–39)</label>
+                  <input id="session-input" class="input" type="text" placeholder="default: 30" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="package-name-input">Nama Paket Custom</label>
+                <input id="package-name-input" class="input" type="text" placeholder="contoh: [QA][IRMA][Automation] nama paket" />
+              </div>
+
+              <div class="actor-card">
+                <div class="label-row">
+                  <label class="field-label">Custom Akun Aktor (Opsional)</label>
+                  <span class="hint-sm">Disimpan lokal (<code>.local/</code>, gitignored)</span>
+                </div>
+                <div class="profile-bar">
+                  <select id="actor-profile-select" class="input">
+                    <option value="">Default (.env aktif)</option>
+                  </select>
+                  <button type="button" id="delete-actor-profile-btn" class="btn btn-secondary btn-sm hidden">Hapus</button>
+                </div>
+
+                <div class="actor-tabs" role="tablist">
+                  <button type="button" class="actor-tab active" data-actor-tab="ppk">PPK</button>
+                  <button type="button" class="actor-tab" data-actor-tab="ukpbj">KUPPBJ</button>
+                  <button type="button" class="actor-tab" data-actor-tab="pokja">Pokja (1–3)</button>
+                  <button type="button" class="actor-tab" data-actor-tab="provider">Penyedia</button>
+                  <button type="button" class="actor-tab" data-actor-tab="pp">PP</button>
+                </div>
+
+                <div class="actor-pane" data-actor-pane="ppk">
+                  <div class="two-col">
+                    <input id="actor-ppk-username" class="input" type="text" autocomplete="off" placeholder="Email / Username PPK" />
+                    <input id="actor-ppk-password" class="input" type="password" autocomplete="off" placeholder="Password PPK" />
+                  </div>
+                  <div class="two-col">
+                    <input id="actor-ppk-org" class="input" type="text" placeholder="Instansi (mis. KOTA CIREBON)" />
+                    <input id="actor-ppk-workunit" class="input" type="text" placeholder="Satker (mis. DINAS PERHUBUNGAN)" />
+                  </div>
+                </div>
+
+                <div class="actor-pane hidden" data-actor-pane="ukpbj">
+                  <div class="two-col">
+                    <input id="actor-ukpbj-username" class="input" type="text" autocomplete="off" placeholder="Email / Username KUPPBJ" />
+                    <input id="actor-ukpbj-password" class="input" type="password" autocomplete="off" placeholder="Password KUPPBJ" />
+                  </div>
+                  <div class="two-col">
+                    <input id="actor-ukpbj-display" class="input" type="text" placeholder="Nama Tampil KUPPBJ" />
+                    <input id="actor-ukpbj-org" class="input" type="text" placeholder="Instansi (mis. KOTA CIREBON)" />
+                  </div>
+                </div>
+
+                <div class="actor-pane hidden" data-actor-pane="pokja">
+                  <div class="two-col">
+                    <input id="actor-pokja-team" class="input" type="text" placeholder="Nama Group Pokja exact" />
+                    <input id="actor-pokja-org" class="input" type="text" placeholder="Instansi Pokja" />
+                  </div>
+                  <div class="two-col">
+                    <input id="actor-pokja-index" class="input" type="text" inputmode="numeric" placeholder="Urutan Pokja (default: 1)" />
+                    <input id="actor-pokja1-display" class="input" type="text" placeholder="Nama Tampil Pokja 1" />
+                  </div>
+                  <div class="two-col">
+                    <input id="actor-pokja1-username" class="input" type="text" autocomplete="off" placeholder="Username Pokja 1" />
+                    <input id="actor-pokja1-password" class="input" type="password" autocomplete="off" placeholder="Password Pokja 1" />
+                  </div>
+                  <div class="two-col">
+                    <input id="actor-pokja2-username" class="input" type="text" autocomplete="off" placeholder="Username Pokja 2" />
+                    <input id="actor-pokja2-password" class="input" type="password" autocomplete="off" placeholder="Password Pokja 2" />
+                  </div>
+                  <div class="two-col">
+                    <input id="actor-pokja3-username" class="input" type="text" autocomplete="off" placeholder="Username Pokja 3" />
+                    <input id="actor-pokja3-password" class="input" type="password" autocomplete="off" placeholder="Password Pokja 3" />
+                  </div>
+                </div>
+
+                <div class="actor-pane hidden" data-actor-pane="provider">
+                  <div class="two-col">
+                    <input id="actor-prov1-username" class="input" type="text" autocomplete="off" placeholder="Username Penyedia 1" />
+                    <input id="actor-prov1-password" class="input" type="password" autocomplete="off" placeholder="Password Penyedia 1" />
+                  </div>
+                  <input id="actor-prov1-display" class="input" type="text" placeholder="Nama Perusahaan Penyedia 1 (di UI SPSE)" />
+                  <p class="field-help">Opsional (Tender multi-penyedia):</p>
+                  <div class="two-col">
+                    <input id="actor-prov2-username" class="input" type="text" autocomplete="off" placeholder="Username Penyedia 2" />
+                    <input id="actor-prov2-password" class="input" type="password" autocomplete="off" placeholder="Password Penyedia 2" />
+                  </div>
+                  <input id="actor-prov2-display" class="input" type="text" placeholder="Nama Perusahaan Penyedia 2" />
+                  <div class="two-col">
+                    <input id="actor-prov3-username" class="input" type="text" autocomplete="off" placeholder="Username Penyedia 3" />
+                    <input id="actor-prov3-password" class="input" type="password" autocomplete="off" placeholder="Password Penyedia 3" />
+                  </div>
+                  <input id="actor-prov3-display" class="input" type="text" placeholder="Nama Perusahaan Penyedia 3" />
+                </div>
+
+                <div class="actor-pane hidden" data-actor-pane="pp">
+                  <div class="two-col">
+                    <input id="actor-pp-username" class="input" type="text" autocomplete="off" placeholder="Username Pejabat Pengadaan" />
+                    <input id="actor-pp-password" class="input" type="password" autocomplete="off" placeholder="Password PP" />
+                  </div>
+                  <input id="actor-pp-display" class="input" type="text" placeholder="Nama Tampil PP" />
+                  <div class="two-col">
+                    <input id="actor-pp-org" class="input" type="text" placeholder="Instansi PP" />
+                    <input id="actor-pp-workunit" class="input" type="text" placeholder="Satker PP" />
+                  </div>
+                </div>
+
+                <div class="profile-save-row">
+                  <input id="actor-profile-name" class="input" type="text" placeholder="Nama profil (mis. Tim Cirebon 2)" />
+                  <button type="button" id="save-actor-profile-btn" class="btn btn-secondary btn-sm">Simpan Profil</button>
+                </div>
+                <p id="actor-status-note" class="field-help"></p>
+              </div>
+
+              <label id="econtract-combined-row" class="checkbox-row hidden">
+                <input id="econtract-combined-checkbox" type="checkbox" />
+                <span>Gunakan e-Kontrak gabungan (<code>SPSE_ECONTRACT_COMBINED=true</code>)</span>
+              </label>
+
+              <div class="field-group">
+                <label class="field-label" for="custom-env-textarea">ENV Tambahan (<code>KEY=VALUE</code> per baris)</label>
+                <textarea id="custom-env-textarea" class="input textarea" rows="2" placeholder="# contoh:&#10;SPSE_HPS_DESCRIPTION=Pengadaan Komputer"></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div id="form-error" class="alert alert-error hidden"></div>
+
+        <div class="actions-row">
+          <button type="button" id="preview-btn" class="btn btn-secondary">Preview</button>
+          <button type="submit" id="run-btn" class="btn btn-primary">Jalankan Paket</button>
+          <button type="button" id="stop-btn" class="btn btn-danger hidden">Hentikan</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="right-column">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Peta Tahap &amp; Progres</h2>
+            <p class="subtitle">Hijau = selesai • Biru = akan dijalankan • Abu = belum dipilih</p>
+          </div>
+          <span id="run-timer" class="mono muted"></span>
+        </div>
+
+        <div id="stage-timeline" class="timeline-strip"></div>
+
+        <div id="warnings-box" class="warnings-box hidden"></div>
+
+        <div id="manifest-banner" class="info-banner hidden">
+          <span class="label">Manifest:</span>
+          <code id="manifest-value" class="mono"></code>
+        </div>
+
+        <div id="next-action-bar" class="next-action-bar hidden">
+          <span id="next-action-text">Paket ini bisa langsung dilanjutkan dari manifest terakhir.</span>
+          <button type="button" id="continue-manifest-btn" class="btn btn-primary btn-sm">Lanjutkan Paket Ini</button>
+        </div>
+
+        <h3 class="section-subtitle">Langkah Runner yang Dieksekusi</h3>
+        <ol id="steps-list" class="steps-list">
+          <li class="empty-state">Preview otomatis muncul di sini saat kamu memilih paket, metode, atau tahap.</li>
+        </ol>
+
+        <div id="resume-box" class="alert alert-warning hidden">
+          <div class="resume-header">
+            <strong>Perintah Lanjutan via Terminal</strong>
+            <button type="button" id="copy-resume-btn" class="link-btn">Salin</button>
+          </div>
+          <code id="resume-command" class="mono"></code>
+        </div>
+      </div>
+
+      <div class="panel log-panel">
+        <div class="panel-header">
+          <h2>Log Terminal Live</h2>
+          <div class="log-controls">
+            <label class="checkbox-inline">
+              <input id="stderr-only-checkbox" type="checkbox" />
+              <span>Error saja</span>
+            </label>
+            <label class="checkbox-inline">
+              <input id="autoscroll-checkbox" type="checkbox" checked />
+              <span>Auto-scroll</span>
+            </label>
+            <button type="button" id="copy-log-btn" class="link-btn">Salin</button>
+            <button type="button" id="clear-log-btn" class="link-btn">Bersihkan</button>
+          </div>
+        </div>
+        <pre id="log-output" class="log-output">Belum ada output.</pre>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Riwayat Run (Sesi Ini)</h2>
+          <span id="history-count" class="muted">0 run</span>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="empty-state">Belum ada run di sesi ini.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
